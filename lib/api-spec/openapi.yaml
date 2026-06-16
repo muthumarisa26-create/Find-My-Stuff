@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FindMyStuff API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: items
+    description: Lost and found item operations
+  - name: matches
+    description: AI match operations
+  - name: stats
+    description: Dashboard statistics
 paths:
   /healthz:
     get:
@@ -24,6 +30,165 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /items:
+    get:
+      operationId: listItems
+      tags: [items]
+      summary: List all items
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [lost, found, matched, pending]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Item"
+    post:
+      operationId: createItem
+      tags: [items]
+      summary: Report a new lost or found item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "201":
+          description: Item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+
+  /items/{id}:
+    get:
+      operationId: getItem
+      tags: [items]
+      summary: Get item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "404":
+          description: Item not found
+    patch:
+      operationId: updateItem
+      tags: [items]
+      summary: Update item status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemUpdate"
+      responses:
+        "200":
+          description: Item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+
+  /stats:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /activity:
+    get:
+      operationId: getRecentActivity
+      tags: [stats]
+      summary: Get recent activity feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List all AI matches
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{id}/claim:
+    post:
+      operationId: claimMatch
+      tags: [matches]
+      summary: Claim a match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match claimed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +199,127 @@ components:
       required:
         - status
 
+    Item:
+      type: object
+      required: [id, name, description, category, status, location, reportedAt, reportType, emoji]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        status:
+          type: string
+          enum: [lost, found, matched, pending]
+        location:
+          type: string
+        reportedAt:
+          type: string
+          format: date-time
+        reportType:
+          type: string
+          enum: [lost, found]
+        emoji:
+          type: string
+        aiTags:
+          type: ["array", "null"]
+          items:
+            type: string
+        matchScore:
+          type: ["number", "null"]
+
+    ItemInput:
+      type: object
+      required: [name, description, category, location, reportType, emoji]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        location:
+          type: string
+        reportType:
+          type: string
+          enum: [lost, found]
+        emoji:
+          type: string
+        reportedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    ItemUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [lost, found, matched, pending]
+        name:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalItems, itemsReunited, activeMatches, avgResolutionDays, weeklyNew, successRate, todayMatches]
+      properties:
+        totalItems:
+          type: integer
+        itemsReunited:
+          type: integer
+        activeMatches:
+          type: integer
+        avgResolutionDays:
+          type: number
+        weeklyNew:
+          type: integer
+        successRate:
+          type: number
+        todayMatches:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, text, type, timeAgo]
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        type:
+          type: string
+          enum: [matched, scanning, pending, returned, found]
+        timeAgo:
+          type: string
+        itemName:
+          type: string
+
+    Match:
+      type: object
+      required: [id, lostItem, foundItem, confidence, matchFeatures, status]
+      properties:
+        id:
+          type: integer
+        lostItem:
+          $ref: "#/components/schemas/Item"
+        foundItem:
+          $ref: "#/components/schemas/Item"
+        confidence:
+          type: number
+        matchFeatures:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [active, claimed, dismissed]
+        foundBy:
+          type: ["string", "null"]
+        foundDate:
+          type: ["string", "null"]

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FindMyStuff"
+version = "1.0.0"
+id = "artifacts/findmystuff"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23785
+
+[services.development]
+run = "pnpm --filter @workspace/findmystuff run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/findmystuff", "run", "build" ]
+publicDir = "artifacts/findmystuff/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23785"
+BASE_PATH = "/"

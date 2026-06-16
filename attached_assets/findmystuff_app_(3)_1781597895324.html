@@ -1,0 +1,518 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{min-height:600px;background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;font-size:16px;color:var(--color-text-primary)}
+.logo-icon{width:32px;height:32px;background:#185FA5;border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:6px 12px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);transition:all .15s}
+.nav-tab:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-tab.active{background:#E6F1FB;color:#185FA5;font-weight:500}
+.user-pill{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-secondary)}
+.avatar{width:28px;height:28px;border-radius:50%;background:#185FA5;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:500}
+.page{display:none;padding:1.5rem}
+.page.active{display:block}
+.hero{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:2rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.hero-text h1{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.hero-text p{font-size:14px;color:var(--color-text-secondary);line-height:1.6;max-width:420px}
+.hero-actions{display:flex;gap:8px;margin-top:1.25rem}
+.btn-primary{background:#185FA5;color:white;border:none;padding:9px 18px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-primary:hover{background:#0C447C}
+.btn-secondary{background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);padding:9px 18px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-secondary:hover{border-color:var(--color-border-primary)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-delta{font-size:11px;color:#1D9E75;margin-top:2px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.item-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.item-card:hover{border-color:var(--color-border-secondary)}
+.item-img{width:100%;height:110px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.item-body{padding:10px 12px 12px}
+.item-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.item-meta{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;gap:4px}
+.badge-found{background:#EAF3DE;color:#3B6D11}
+.badge-lost{background:#FAECE7;color:#993C1D}
+.badge-matched{background:#E1F5EE;color:#0F6E56}
+.badge-pending{background:#FAEEDA;color:#854F0B}
+.match-score{display:flex;align-items:center;gap:4px;margin-top:6px}
+.match-bar{flex:1;height:4px;background:var(--color-border-tertiary);border-radius:2px;overflow:hidden}
+.match-fill{height:100%;background:#185FA5;border-radius:2px}
+.match-pct{font-size:11px;color:#185FA5;font-weight:500;min-width:28px;text-align:right}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.form-input{padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+.form-input:focus{outline:none;border-color:#185FA5}
+.form-select{padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+.upload-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:2rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--color-background-secondary)}
+.upload-zone:hover{border-color:#185FA5;background:#E6F1FB10}
+.ai-panel{background:#E6F1FB;border:0.5px solid #B5D4F4;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-top:1rem;display:flex;gap:12px;align-items:flex-start}
+.ai-icon{width:32px;height:32px;background:#185FA5;border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;flex-shrink:0}
+.ai-content p{font-size:13px;color:#0C447C;line-height:1.6}
+.ai-content strong{color:#042C53;font-weight:500}
+.ai-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ai-tag{background:white;border:0.5px solid #B5D4F4;color:#185FA5;font-size:11px;padding:3px 8px;border-radius:4px}
+.matches-list{display:flex;flex-direction:column;gap:8px}
+.match-item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s}
+.match-item:hover{border-color:#185FA5}
+.match-emoji{font-size:28px;width:44px;height:44px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center}
+.match-info{flex:1}
+.match-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.match-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.match-right{text-align:right}
+.confidence{font-size:18px;font-weight:500;color:#185FA5}
+.confidence-label{font-size:11px;color:var(--color-text-secondary)}
+.activity-list{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.dot-blue{background:#185FA5}
+.dot-green{background:#1D9E75}
+.dot-amber{background:#EF9F27}
+.activity-text{flex:1;font-size:13px;color:var(--color-text-primary);line-height:1.5}
+.activity-time{font-size:11px;color:var(--color-text-secondary);flex-shrink:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.search-bar{display:flex;gap:8px;margin-bottom:1.5rem}
+.search-input{flex:1;padding:9px 12px 9px 36px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);position:relative}
+.search-wrap{flex:1;position:relative}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--color-text-secondary);font-size:16px;pointer-events:none}
+.filter-chip{padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.filter-chip.on{background:#E6F1FB;color:#185FA5;border-color:#B5D4F4}
+.report-form{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem}
+.step-indicator{display:flex;align-items:center;gap:0;margin-bottom:2rem}
+.step{display:flex;align-items:center;gap:8px;font-size:12px}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.step-num.done{background:#1D9E75;color:white}
+.step-num.current{background:#185FA5;color:white}
+.step-num.todo{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.step-label{color:var(--color-text-secondary)}
+.step-label.current{color:var(--color-text-primary);font-weight:500}
+.step-line{flex:1;height:0.5px;background:var(--color-border-tertiary);margin:0 8px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1D9E75;color:white;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;display:none;align-items:center;gap:8px;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.toast.show{display:flex}
+.ai-spinner{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#185FA5}
+.dot-anim{display:flex;gap:3px}
+.dot-anim span{width:5px;height:5px;background:#185FA5;border-radius:50%;animation:bounce .8s infinite}
+.dot-anim span:nth-child(2){animation-delay:.15s}
+.dot-anim span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-map-search" aria-hidden="true"></i></div>
+      FindMyStuff
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-tab" onclick="showPage('report')">Report Item</button>
+      <button class="nav-tab" onclick="showPage('browse')">Browse Items</button>
+      <button class="nav-tab" onclick="showPage('matches')">AI Matches</button>
+    </div>
+    <div class="user-pill">
+      <div class="avatar">AK</div>
+      <span>Arjun K.</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>AI-Powered Lost & Found</h1>
+        <p>Upload a photo of any lost or found item and our AI matches it across thousands of reports using image recognition and smart tagging — across colleges, offices, and public spaces.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="showPage('report')"><i class="ti ti-plus" aria-hidden="true"></i> Report an item</button>
+          <button class="btn-secondary" onclick="showPage('browse')"><i class="ti ti-search" aria-hidden="true"></i> Search items</button>
+        </div>
+      </div>
+      <div style="font-size:72px;opacity:.9">🔍</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total items reported</div>
+        <div class="stat-value">1,284</div>
+        <div class="stat-delta">↑ 12 this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Items reunited</div>
+        <div class="stat-value">847</div>
+        <div class="stat-delta">66% success rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active matches (AI)</div>
+        <div class="stat-value">43</div>
+        <div class="stat-delta">↑ 8 today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg. resolution time</div>
+        <div class="stat-value">2.4d</div>
+        <div class="stat-delta">↓ from 5.1d</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Recent activity</span>
+          <span style="font-size:12px;color:#185FA5;cursor:pointer">View all</span>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-dot dot-green"></div>
+            <div class="activity-text"><strong>Blue backpack</strong> — matched and owner notified. Found near Library Block B.</div>
+            <div class="activity-time">2m ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-blue"></div>
+            <div class="activity-text"><strong>AirPods Pro (white)</strong> — reported lost in Cafeteria, 3rd floor. AI scanning.</div>
+            <div class="activity-time">18m ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-amber"></div>
+            <div class="activity-text"><strong>Black wallet</strong> — 2 potential matches found (86%, 71% confidence). Awaiting confirmation.</div>
+            <div class="activity-time">1h ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-green"></div>
+            <div class="activity-text"><strong>Student ID card</strong> — returned to owner at Security Desk, Main Gate.</div>
+            <div class="activity-time">3h ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot dot-blue"></div>
+            <div class="activity-text"><strong>Red umbrella</strong> — reported found at Parking Lot C. Awaiting claims.</div>
+            <div class="activity-time">5h ago</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Recently found items</span>
+          <span style="font-size:12px;color:#185FA5;cursor:pointer">See all</span>
+        </div>
+        <div class="items-grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="item-card">
+            <div class="item-img" style="background:#F1EFE8">🎒</div>
+            <div class="item-body">
+              <div class="item-name">Blue backpack</div>
+              <div class="item-meta">Library Block B</div>
+              <span class="badge badge-matched"><i class="ti ti-check" style="font-size:10px"></i> Matched</span>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-img" style="background:#EAF3DE">👛</div>
+            <div class="item-body">
+              <div class="item-name">Brown wallet</div>
+              <div class="item-meta">Cafeteria, 2nd fl.</div>
+              <span class="badge badge-pending">Pending</span>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-img" style="background:#FAEEDA">🎧</div>
+            <div class="item-body">
+              <div class="item-name">Headphones</div>
+              <div class="item-meta">Computer Lab</div>
+              <span class="badge badge-found">Found</span>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-img" style="background:#E1F5EE">🔑</div>
+            <div class="item-body">
+              <div class="item-name">Key ring</div>
+              <div class="item-meta">Main Entrance</div>
+              <span class="badge badge-found">Found</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT ITEM -->
+  <div class="page" id="page-report">
+    <div style="max-width:680px">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:18px;font-weight:500;margin-bottom:4px">Report an item</h2>
+        <p style="font-size:13px;color:var(--color-text-secondary)">Fill in the details and upload a photo. Our AI will tag the item and scan for matches automatically.</p>
+      </div>
+      <div class="report-form">
+        <div class="step-indicator">
+          <div class="step"><div class="step-num current">1</div><span class="step-label current">Details</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="step-num todo">2</div><span class="step-label">Photo</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="step-num todo">3</div><span class="step-label">AI scan</span></div>
+          <div class="step-line"></div>
+          <div class="step"><div class="step-num todo">4</div><span class="step-label">Submit</span></div>
+        </div>
+        <div class="form-grid" id="step1">
+          <div class="form-group">
+            <label class="form-label">Item type</label>
+            <select class="form-select" id="item-type">
+              <option>Select category…</option>
+              <option>Electronics</option>
+              <option>Bag / Backpack</option>
+              <option>Wallet / Purse</option>
+              <option>Keys</option>
+              <option>Clothing</option>
+              <option>ID / Cards</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Report type</label>
+            <select class="form-select" id="report-type">
+              <option>I lost this item</option>
+              <option>I found this item</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Item description</label>
+            <input class="form-input" type="text" id="item-desc" placeholder="e.g. Black leather wallet with silver zipper" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input class="form-input" type="text" id="item-location" placeholder="e.g. Library, 3rd floor" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date & time</label>
+            <input class="form-input" type="datetime-local" id="item-date" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Upload photo (optional but recommended)</label>
+            <div class="upload-zone" onclick="simulateUpload()">
+              <div id="upload-content">
+                <i class="ti ti-upload" style="font-size:24px;color:var(--color-text-secondary);display:block;margin-bottom:8px" aria-hidden="true"></i>
+                <div style="font-size:13px;color:var(--color-text-secondary)">Click to upload or drag & drop</div>
+                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">JPG, PNG up to 10MB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="ai-result" style="display:none">
+          <div class="ai-panel">
+            <div class="ai-icon"><i class="ti ti-cpu" aria-hidden="true"></i></div>
+            <div class="ai-content">
+              <strong>AI analysis complete</strong>
+              <p>Detected: <strong>Black leather bi-fold wallet</strong> — brand markings visible, possible card slots (5–6), zipper closure on coin pocket.</p>
+              <div class="ai-tags">
+                <span class="ai-tag">wallet</span>
+                <span class="ai-tag">black</span>
+                <span class="ai-tag">leather</span>
+                <span class="ai-tag">bi-fold</span>
+                <span class="ai-tag">zipper</span>
+                <span class="ai-tag">cards</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1.5rem">
+          <button class="btn-secondary" onclick="showPage('dashboard')">Cancel</button>
+          <button class="btn-primary" onclick="submitReport()"><i class="ti ti-sparkles" aria-hidden="true"></i> Analyse & submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BROWSE -->
+  <div class="page" id="page-browse">
+    <div style="margin-bottom:1rem">
+      <h2 style="font-size:18px;font-weight:500;margin-bottom:4px">Browse all items</h2>
+      <p style="font-size:13px;color:var(--color-text-secondary)">Search lost and found items by keyword, category, or location.</p>
+    </div>
+    <div class="search-bar">
+      <div class="search-wrap">
+        <i class="ti ti-search search-icon" aria-hidden="true"></i>
+        <input class="search-input form-input" type="text" placeholder="Search by item name, color, location…" style="padding-left:36px" oninput="filterItems(this.value)" />
+      </div>
+      <button class="filter-chip on" onclick="toggleFilter(this,'all')">All</button>
+      <button class="filter-chip" onclick="toggleFilter(this,'lost')">Lost</button>
+      <button class="filter-chip" onclick="toggleFilter(this,'found')">Found</button>
+    </div>
+    <div class="items-grid" id="browse-grid">
+    </div>
+  </div>
+
+  <!-- AI MATCHES -->
+  <div class="page" id="page-matches">
+    <div style="margin-bottom:1.5rem">
+      <h2 style="font-size:18px;font-weight:500;margin-bottom:4px">AI match results</h2>
+      <p style="font-size:13px;color:var(--color-text-secondary)">Our image recognition model compares visual features, colour, shape, and text to surface high-confidence matches.</p>
+    </div>
+    <div class="two-col" style="margin-bottom:1.5rem">
+      <div class="card" style="border:2px solid #B5D4F4">
+        <div style="font-size:11px;font-weight:500;color:#185FA5;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Your lost item</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-size:36px;width:56px;height:56px;background:#F1EFE8;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center">👛</div>
+          <div>
+            <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Black leather wallet</div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Lost · Library, 3rd floor · 2 Jun 2025</div>
+            <div style="margin-top:6px;display:flex;gap:4px">
+              <span class="badge badge-lost">Lost</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Match summary</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+          <span style="font-size:28px;font-weight:500;color:#185FA5">3</span>
+          <span style="font-size:13px;color:var(--color-text-secondary)">potential matches found</span>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">AI scanned 1,284 items · Updated 2 min ago</div>
+        <div style="margin-top:12px">
+          <div class="ai-spinner"><i class="ti ti-cpu" style="font-size:14px" aria-hidden="true"></i> AI matching active <div class="dot-anim"><span></span><span></span><span></span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-bottom:1rem">Ranked matches</div>
+    <div class="matches-list">
+      <div class="match-item" onclick="claimMatch(this)">
+        <div class="match-emoji">👛</div>
+        <div class="match-info">
+          <div class="match-title">Black bi-fold wallet — cafeteria, 2nd floor</div>
+          <div class="match-sub">Found by staff · 3 Jun 2025 · Matches: colour, material, shape, zipper</div>
+          <div class="match-score">
+            <div class="match-bar"><div class="match-fill" style="width:91%"></div></div>
+            <span class="match-pct">91%</span>
+          </div>
+        </div>
+        <div class="match-right">
+          <div class="confidence">91%</div>
+          <div class="confidence-label">confidence</div>
+          <button class="btn-primary" style="margin-top:8px;padding:6px 12px;font-size:12px">Claim</button>
+        </div>
+      </div>
+      <div class="match-item">
+        <div class="match-emoji">👛</div>
+        <div class="match-info">
+          <div class="match-title">Dark wallet — security desk, main gate</div>
+          <div class="match-sub">Found 1 Jun 2025 · Matches: colour, approximate size</div>
+          <div class="match-score">
+            <div class="match-bar"><div class="match-fill" style="width:74%"></div></div>
+            <span class="match-pct">74%</span>
+          </div>
+        </div>
+        <div class="match-right">
+          <div class="confidence">74%</div>
+          <div class="confidence-label">confidence</div>
+          <button class="btn-secondary" style="margin-top:8px;padding:6px 12px;font-size:12px">View</button>
+        </div>
+      </div>
+      <div class="match-item">
+        <div class="match-emoji">👝</div>
+        <div class="match-info">
+          <div class="match-title">Small black pouch — parking lot C</div>
+          <div class="match-sub">Found 4 Jun 2025 · Matches: colour only</div>
+          <div class="match-score">
+            <div class="match-bar"><div class="match-fill" style="width:48%"></div></div>
+            <span class="match-pct">48%</span>
+          </div>
+        </div>
+        <div class="match-right">
+          <div class="confidence" style="color:#888">48%</div>
+          <div class="confidence-label">confidence</div>
+          <button class="btn-secondary" style="margin-top:8px;padding:6px 12px;font-size:12px">View</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;padding:1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">
+        <strong style="color:var(--color-text-primary)">How AI matching works:</strong> FindMyStuff uses a fine-tuned vision model to extract visual embeddings from uploaded photos. These are compared using cosine similarity against all items in the database. Text descriptions are also embedded using a semantic model and merged with visual scores. Results above 70% are considered high-confidence.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check" aria-hidden="true"></i> <span id="toast-msg">Done!</span></div>
+
+<script>
+const pages = ['dashboard','report','browse','matches'];
+function showPage(id){
+  pages.forEach(p=>{
+    document.getElementById('page-'+p).classList.remove('active');
+    document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+      if(['dashboard','report','browse','matches'][i]===id) t.classList.add('active');
+      else t.classList.remove('active');
+    });
+  });
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='browse') renderBrowse('');
+}
+
+const items=[
+  {e:'🎒',n:'Blue backpack',l:'Library Block B',t:'found',badge:'badge-found',label:'Found'},
+  {e:'👛',n:'Black wallet',l:'Cafeteria, 2nd fl.',t:'lost',badge:'badge-lost',label:'Lost'},
+  {e:'🎧',n:'Sony headphones',l:'Computer Lab',t:'found',badge:'badge-found',label:'Found'},
+  {e:'🔑',n:'Key ring (3 keys)',l:'Main Entrance',t:'found',badge:'badge-found',label:'Found'},
+  {e:'📱',n:'iPhone (cracked)',l:'Sports Ground',t:'lost',badge:'badge-lost',label:'Lost'},
+  {e:'🧳',n:'Small red suitcase',l:'Auditorium',t:'found',badge:'badge-found',label:'Found'},
+  {e:'👓',n:'Glasses — wire frame',l:'Seminar Hall 2',t:'lost',badge:'badge-lost',label:'Lost'},
+  {e:'🎓',n:'Student ID card',l:'Main Gate',t:'found',badge:'badge-matched',label:'Matched'},
+  {e:'🌂',n:'Red umbrella',l:'Parking Lot C',t:'found',badge:'badge-found',label:'Found'},
+  {e:'💻',n:'Laptop bag',l:'Admin Block',t:'lost',badge:'badge-lost',label:'Lost'},
+  {e:'🎽',n:'Sports jersey #14',l:'Gym Locker',t:'found',badge:'badge-found',label:'Found'},
+  {e:'📚',n:'Notebook bundle',l:'Classroom 301',t:'found',badge:'badge-pending',label:'Pending'},
+];
+
+let activeFilter='all';
+function renderBrowse(q){
+  const g=document.getElementById('browse-grid');
+  const filtered=items.filter(i=>{
+    const matchQ=!q||i.n.toLowerCase().includes(q.toLowerCase())||i.l.toLowerCase().includes(q.toLowerCase());
+    const matchF=activeFilter==='all'||i.t===activeFilter;
+    return matchQ&&matchF;
+  });
+  g.innerHTML=filtered.map(i=>`
+    <div class="item-card">
+      <div class="item-img" style="background:var(--color-background-secondary)">${i.e}</div>
+      <div class="item-body">
+        <div class="item-name">${i.n}</div>
+        <div class="item-meta">${i.l}</div>
+        <span class="badge ${i.badge}">${i.label}</span>
+      </div>
+    </div>`).join('');
+}
+function filterItems(v){renderBrowse(v);}
+function toggleFilter(el,f){
+  activeFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  renderBrowse(document.querySelector('.search-input')?.value||'');
+}
+
+let uploading=false;
+function simulateUpload(){
+  if(uploading) return;
+  uploading=true;
+  const uc=document.getElementById('upload-content');
+  uc.innerHTML=`<div class="ai-spinner" style="justify-content:center"><i class="ti ti-cpu" style="font-size:20px" aria-hidden="true"></i> Analysing image… <div class="dot-anim"><span></span><span></span><span></span></div></div>`;
+  setTimeout(()=>{
+    uc.innerHTML=`<div style="font-size:28px">👛</div><div style="font-size:13px;color:var(--color-text-primary);margin-top:4px;font-weight:500">wallet_photo.jpg</div><div style="font-size:11px;color:var(--color-text-secondary)">Uploaded successfully</div>`;
+    document.getElementById('ai-result').style.display='block';
+  },2000);
+}
+
+function submitReport(){
+  showToast('Item reported! AI is scanning for matches…');
+  setTimeout(()=>showPage('matches'),1200);
+}
+function claimMatch(el){
+  showToast('Claim submitted! Staff will verify and contact you.');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+</script>
